@@ -18,6 +18,24 @@
   <br><br><br>
 </p>
 
+# macOS Apple Silicon fork
+
+This fork is specifically maintained to build and run eDEX-UI natively on
+Apple Silicon Macs. The included macOS release targets ARM64 and contains
+performance improvements for system monitoring, terminal input, keyboard
+effects, and audio feedback, plus a localhost-only terminal connection.
+
+The ARM64 build has been tested on a **16-inch MacBook Pro with an M1 Pro and
+16 GB of memory**. It should also run on other M1-family and newer Apple
+Silicon Macs, although those configurations have not all been individually
+tested.
+
+Download the latest Apple Silicon DMG from this fork's
+[Releases](https://github.com/DrewThomasson/edex-ui/releases) page.
+
+> This remains an unofficial fork of an archived project. The application is
+> unsigned and still uses the upstream Electron 12 foundation.
+
 eDEX-UI is a fullscreen, cross-platform terminal emulator and system monitor that looks and feels like a sci-fi computer interface.
 
 ---
