@@ -6,7 +6,6 @@ class Terminal {
             this.xTerm = require("xterm").Terminal;
             const {AttachAddon} = require("xterm-addon-attach");
             const {FitAddon} = require("xterm-addon-fit");
-            const {LigaturesAddon} = require("xterm-addon-ligatures");
             const {WebglAddon} = require("xterm-addon-webgl");
             this.Ipc = require("electron").ipcRenderer;
 
@@ -139,8 +138,6 @@ class Terminal {
             this.term.loadAddon(fitAddon);
             this.term.open(document.getElementById(opts.parentId));
             this.term.loadAddon(new WebglAddon());
-            let ligaturesAddon = new LigaturesAddon();
-            this.term.loadAddon(ligaturesAddon);
             this.term.attachCustomKeyEventHandler(e => {
                 window.keyboard.keydownHandler(e);
                 return true;
@@ -193,7 +190,7 @@ class Terminal {
             this.socket.addEventListener("message", e => {
                 let d = Date.now();
 
-                if (d - this.lastSoundFX > 30) {
+                if (d - this.lastSoundFX > 75) {
                     if(window.passwordMode == "false")
                         window.audioManager.stdout.play();
                     this.lastSoundFX = d;
@@ -420,6 +417,7 @@ class Terminal {
             });
 
             this.wss = new this.Websocket({
+                host: "127.0.0.1",
                 port: this.port,
                 clientTracking: true,
                 verifyClient: info => {

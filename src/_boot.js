@@ -82,6 +82,8 @@ if (!fs.existsSync(settingsFile)) {
         audio: true,
         audioVolume: 1.0,
         disableFeedbackAudio: false,
+        disableHardwareKeyboardAnimation: false,
+        throttleHardwareKeyboardAnimation: true,
         clockHours: 24,
         pingAddr: "1.1.1.1",
         port: 3000,

@@ -287,7 +287,26 @@ class Keyboard {
             return key;
         };
 
+        const handledKeydownEvents = new WeakSet();
+        const keyboardAnimationTimers = new WeakMap();
+        let lastInputSound = 0;
+        let lastKeyboardAnimation = 0;
+        const clearAnimatedKey = (key, className) => {
+            if (keyboardAnimationTimers.has(key)) {
+                clearTimeout(keyboardAnimationTimers.get(key));
+            }
+            keyboardAnimationTimers.set(key, setTimeout(() => {
+                key.setAttribute("class", className);
+                keyboardAnimationTimers.delete(key);
+            }, 75));
+        };
+
         this.keydownHandler = e => {
+            // xterm's custom handler and document.onkeydown can receive the same
+            // physical event. Process it once to avoid duplicate DOM/audio work.
+            if (handledKeydownEvents.has(e)) return;
+            handledKeydownEvents.add(e);
+
             // See #330
             if (e.getModifierState("AltGraph") && e.code === "AltRight") {
                 document.querySelector('div.keyboard_key[data-cmd="ESCAPED|-- CTRL: LEFT"]').setAttribute("class", "keyboard_key");
@@ -300,20 +319,36 @@ class Keyboard {
             if (e.code === "CapsLock" && this.container.dataset.isCapsLckOn !== "true") this.container.dataset.isCapsLckOn = true;
             if (e.code === "CapsLock" && this.container.dataset.isCapsLckOn === "true") this.container.dataset.isCapsLckOn = false;
 
+            if (window.settings.disableHardwareKeyboardAnimation === true) return;
+
+            const animationNow = performance.now();
+            if (window.settings.throttleHardwareKeyboardAnimation === true
+                && animationNow - lastKeyboardAnimation < 50) return;
+            lastKeyboardAnimation = animationNow;
+
             let key = findKey(e);
             if (key === null) return;
             if (key.length) {
                 key.forEach(enterElement => {
                     enterElement.setAttribute("class", "keyboard_key active keyboard_enter");
+                    if (window.settings.throttleHardwareKeyboardAnimation === true) {
+                        clearAnimatedKey(enterElement, "keyboard_key keyboard_enter");
+                    }
                 });
             } else {
                 key.setAttribute("class", "keyboard_key active");
+                if (window.settings.throttleHardwareKeyboardAnimation === true) {
+                    clearAnimatedKey(key, "keyboard_key");
+                }
             }
 
             // See #516
             if (e.repeat === false || (e.repeat === true && !e.code.startsWith('Shift') && !e.code.startsWith('Alt') && !e.code.startsWith('Control') && !e.code.startsWith('Caps'))) {
-                if(this.container.dataset.passwordMode == "false")
+                const now = performance.now();
+                if(this.container.dataset.passwordMode == "false" && now - lastInputSound >= 75) {
                     window.audioManager.stdin.play();
+                    lastInputSound = now;
+                }
             }
         };
 
@@ -327,6 +362,9 @@ class Keyboard {
             if (e.code === "ControlLeft" || e.code === "ControlRight") this.container.dataset.isCtrlOn = false;
             if (e.code === "ShiftLeft" || e.code === "ShiftRight") this.container.dataset.isShiftOn = false;
             if (e.code === "AltLeft" || e.code === "AltRight") this.container.dataset.isAltOn = false;
+
+            if (window.settings.disableHardwareKeyboardAnimation === true) return;
+            if (window.settings.throttleHardwareKeyboardAnimation === true) return;
 
             let key = findKey(e);
             if (key === null) return;

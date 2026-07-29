@@ -4,10 +4,10 @@ if (cluster.isMaster) {
     const electron = require("electron");
     const ipc = electron.ipcMain;
     const signale = require("signale");
-    // Also, leave a core available for the renderer process
-    const osCPUs = require("os").cpus().length - 1;
-    // See #904
-    const numCPUs = (osCPUs > 7) ? 7 : osCPUs;
+    // System information calls are I/O-bound. A large worker pool wastes CPU on
+    // modern Apple Silicon machines and competes with Electron's renderer.
+    const osCPUs = Math.max(1, require("os").cpus().length - 1);
+    const numCPUs = Math.min(2, osCPUs);
 
     const si = require("systeminformation");
 
