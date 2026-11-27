@@ -1,0 +1,36 @@
+/* xterm.js 6 draws its own scrollbar and overview ruler; eDEX never showed one. */
+.xterm .xterm-scrollable-element > .scrollbar,
+.xterm .xterm-decoration-overview-ruler {
+    display: none !important;
+}
+.xterm .xterm-viewport {
+    scrollbar-width: none;
+}
+.xterm .xterm-viewport::-webkit-scrollbar {
+    display: none;
+}
+
+/*
+ * The "TERMINAL / MAIN SHELL" label sits outside the terminal frame. WebKit
+ * clips position:fixed children of a clip-path element (Chromium did not),
+ * so the port renders the label in its own zero-size section instead.
+ */
+section#main_shell_title {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+}
+section#main_shell_title > h3.title {
+    top: 0.74vh;
+    left: 16.5vw;
+    width: 66%;
+    transition: opacity .5s cubic-bezier(0.4, 0, 1, 1) .5s;
+}
+section#main_shell_title > h3.title > p {
+    width: 49.8%;
+}

@@ -1,0 +1,40 @@
+[package]
+name = "edex-ui"
+version = "3.0.0"
+description = "eDEX-UI sci-fi terminal, rewritten on Tauri"
+license = "GPL-3.0"
+edition = "2021"
+
+[lib]
+name = "edex_ui_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset", "devtools"] }
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-process = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+portable-pty = "0.9"
+sysinfo = "0.38"
+starship-battery = "0.12"
+notify = "8"
+maxminddb = "0.26"
+flate2 = "1"
+tar = "0.4"
+ureq = "3"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+include_dir = "0.7"
+dirs = "6"
+libc = "0.2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

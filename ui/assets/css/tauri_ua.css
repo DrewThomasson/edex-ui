@@ -1,0 +1,18 @@
+/*
+ * Tauri port: restore the browser-default heading sizes that eDEX-UI was
+ * designed against (Chromium's old "h1 inside section" rules). Newer WebKit
+ * and Chromium dropped them, which made some headings render larger.
+ * :where() keeps specificity at zero so every eDEX/theme rule still wins.
+ */
+:where(article, aside, nav, section) :where(h1) {
+    margin-block: 0.83em;
+    font-size: 1.5em;
+}
+:where(article, aside, nav, section) :where(article, aside, nav, section) :where(h1) {
+    margin-block: 1em;
+    font-size: 1.17em;
+}
+:where(article, aside, nav, section) :where(article, aside, nav, section) :where(article, aside, nav, section) :where(h1) {
+    margin-block: 1.33em;
+    font-size: 1em;
+}

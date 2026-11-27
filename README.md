@@ -2,41 +2,47 @@
   <br>
   <img alt="Logo" src="media/logo.png">
   <br><br>
-  <a href="https://lgtm.com/projects/g/GitSquared/edex-ui/context:javascript"><img alt="undefined" src="https://img.shields.io/lgtm/grade/javascript/g/GitSquared/edex-ui.svg?logo=lgtm&logoWidth=18"/></a>
+  <a href="https://github.com/DrewThomasson/edex-ui/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/release/DrewThomasson/edex-ui.svg?style=popout"></a>
+  <a href="https://github.com/DrewThomasson/edex-ui/blob/master/LICENSE"><img alt="License" src="https://img.shields.io/github/license/DrewThomasson/edex-ui.svg?style=popout"></a>
   <br>
-  <a href="https://github.com/GitSquared/edex-ui/releases/latest"><img alt="undefined" src="https://img.shields.io/github/release/GitSquared/edex-ui.svg?style=popout"></a>
-  <a href="#featured-in"><img alt="undefined" src="https://img.shields.io/github/downloads/GitSquared/edex-ui/total.svg?style=popout"></a>
-  <a href="https://github.com/GitSquared/edex-ui/blob/master/LICENSE"><img alt="undefined" src="https://img.shields.io/github/license/GitSquared/edex-ui.svg?style=popout"></a>
-  <br>
-  <a href="https://github.com/GitSquared/edex-ui/releases/download/v2.2.8/eDEX-UI-Windows.exe" target="_blank"><img alt="undefined" src="https://badgen.net/badge/Download/Windows/?color=blue&icon=windows&label"></a>
-  <a href="https://github.com/GitSquared/edex-ui/releases/download/v2.2.8/eDEX-UI-macOS.dmg" target="_blank"><img alt="undefined" src="https://badgen.net/badge/Download/macOS/?color=grey&icon=apple&label"></a>
-  <a href="https://github.com/GitSquared/edex-ui/releases/download/v2.2.8/eDEX-UI-Linux-x86_64.AppImage" target="_blank"><img alt="undefined" src="https://badgen.net/badge/Download/Linux64/?color=orange&icon=terminal&label"></a>
-  <a href="https://github.com/GitSquared/edex-ui/releases/download/v2.2.8/eDEX-UI-Linux-arm64-AppImage" target="_blank"><img alt="undefined" src="https://badgen.net/badge/Download/LinuxArm64/?color=orange&icon=terminal&label"></a>
-  <a href="https://aur.archlinux.org/packages/edex-ui" target="_blank"><img alt="undefined" src="https://badgen.net/badge/AUR/Package/cyan"></a>
-  <br>
-  <a href="https://github.com/GitSquared/edex-ui/releases/tag/v2.2.8"><strong><i>(Project archived oct. 18th 2021)</i></strong></a>
-  <br><br><br>
+  <a href="https://github.com/DrewThomasson/edex-ui/releases/latest"><img alt="Download for macOS" src="https://badgen.net/badge/Download/macOS%20(Apple%20Silicon%20%2B%20Intel)/?color=grey&icon=apple&label"></a>
+  <a href="https://github.com/DrewThomasson/edex-ui/releases/latest"><img alt="Download for Linux" src="https://badgen.net/badge/Download/Linux/?color=orange&icon=terminal&label"></a>
+  <br><br>
 </p>
 
-# macOS Apple Silicon fork
+# eDEX-UI, rewritten on Tauri
 
-This fork is specifically maintained to build and run eDEX-UI natively on
-Apple Silicon Macs. The included macOS release targets ARM64 and contains
-performance improvements for system monitoring, terminal input, keyboard
-effects, and audio feedback, plus a localhost-only terminal connection.
-
-The ARM64 build has been tested on a **16-inch MacBook Pro with an M1 Pro and
-16 GB of memory**. It should also run on other M1-family and newer Apple
-Silicon Macs, although those configurations have not all been individually
-tested.
-
-Download the latest Apple Silicon DMG from this fork's
-[Releases](https://github.com/DrewThomasson/edex-ui/releases) page.
-
-> This remains an unofficial fork of an archived project. The application is
-> unsigned and still uses the upstream Electron 12 foundation.
+This fork rebuilds [eDEX-UI](https://github.com/GitSquared/edex-ui) (archived in 2021) on [Tauri](https://tauri.app) with a
+native Rust backend. It looks and behaves like the original, but it's far lighter and runs natively on Apple Silicon.
 
 eDEX-UI is a fullscreen, cross-platform terminal emulator and system monitor that looks and feels like a sci-fi computer interface.
+
+### What changed (and what didn't)
+
+**Same:** all of the UI. The original HTML/CSS, themes, fonts, sounds, keyboard layouts, boot sequence, globe and panel
+code are reused, with edits only where they called Node.js or Electron. Existing settings, themes and keyboard layouts
+are picked up from the same folder (`~/Library/Application Support/eDEX-UI` on macOS, `~/.config/eDEX-UI` on Linux).
+
+**Different (under the hood):**
+
+| | Original (Electron 12) | This version (Tauri) |
+|---|---|---|
+| Runtime | Bundled Chromium + Node (~100+ MB download) | System WebView + small Rust binary (~9 MB Linux package) |
+| Apple Silicon | Intel build under Rosetta (or a patched arm64 Electron build) | Native arm64 and x64 builds |
+| System stats | `systeminformation` in up to 7 worker processes, spawning `ps`, `lsof`, `netstat`, `sysctl` every few seconds | Read in-process with native OS APIs (`sysinfo` crate, `/proc`, `libproc`), cached |
+| Terminal | node-pty + local WebSocket server on port 3000+ | Native PTY streamed over Tauri IPC channels (no open ports) |
+| Terminal renderer | xterm.js 4 | xterm.js 6 (WebGL) |
+| File browser | One IPC round trip per file (`lstat`) | One call per directory, native file watcher |
+
+Small behavior notes:
+- New installs default to your login shell (`$SHELL`, e.g. zsh on macOS) instead of `bash`.
+- The update checker was removed (it pointed at the archived upstream repo).
+- The `experimentalFeatures` setting (Chromium flags) has no effect.
+- The ligatures add-on isn't included (the `chalkboard-ligatures` theme renders without ligatures).
+- macOS and Linux are supported. Windows is untested.
+
+The previous Electron-based Apple Silicon build of this fork is still available as release
+[`v2.2.8-arm64-optimized`](https://github.com/DrewThomasson/edex-ui/releases/tag/v2.2.8-arm64-optimized).
 
 ---
 
@@ -49,23 +55,6 @@ Heavily inspired from the [TRON Legacy movie effects](https://web.archive.org/we
 While keeping a futuristic look and feel, it strives to maintain a certain level of functionality and to be usable in real-life scenarios, with the larger goal of bringing science-fiction UXs to the mainstream.
 
 <br>
-
-It might or might not be a joke taken too seriously.
-
-
----
-
-<p align="center">
-  <em>Jump to: <br><a href="#features">Features</a> — <a href="#screenshots">Screenshots</a> — <a href="#qa">Questions & Answers</a> — <strong><a href="#how-do-i-get-it">Download</a></strong> — <a href="#featured-in">Featured In</a> — <a href="#useful-commands-for-the-nerds">Contributor Instructions</a> — <a href="#credits">Credits</a></em>
-</p>
-
-## Sponsor
-
-**Want to help support my open-source experiments and learn some cool JavaScript tricks at the same time?**
-
-Click the banner below and sign up to **Bytes**, the only newsletter cool enough to be recommended by eDEX-UI.
-
-[![Bytes by UI.dev](media/sponsor-uidev-bytes.jpg)](https://ui.dev/bytes/?r=gabriel)
 
 ## Features
 - Fully featured terminal emulator with tabs, colors, mouse events, and support for `curses` and `curses`-like applications.
@@ -94,9 +83,11 @@ _Editing eDEX-UI source code with `nvim` on eDEX-UI 2.2 with the custom [`horizo
 
 ## Q&A
 #### How do I get it?
-Click on the little badges under the eDEX logo at the top of this page, or go to the [Releases](https://github.com/GitSquared/edex-ui/releases) tab, or download it through [one of the available repositories](https://repology.org/project/edex-ui/versions) (Homebrew, AUR...).
+Download the latest build for your system from the [Releases](https://github.com/DrewThomasson/edex-ui/releases/latest) page:
+`*_aarch64.dmg` for Apple Silicon Macs, `*_x64.dmg` for Intel Macs, and `.AppImage`/`.deb`/`.rpm` for Linux.
 
-Public release binaries are unsigned ([why](https://gaby.dev/posts/code-signing)). On Linux, you will need to `chmod +x` the AppImage file in order to run it.
+The binaries are unsigned. On macOS, drag the app to Applications, then right-click it and choose **Open** the first
+time (or run `xattr -cr /Applications/eDEX-UI.app`). On Linux, `chmod +x` the AppImage before running it.
 #### I have a problem!
 Search through the [Issues](https://github.com/GitSquared/edex-ui/issues) to see if yours has already been reported. If you're confident it hasn't been reported yet, feel free to open up a new one. If you see your issue and it's been closed, it probably means that the fix for it will ship in the next version, and you'll have to wait a bit.
 #### Can you disable the keyboard/the filesystem display?
@@ -105,9 +96,9 @@ You can't disable them (yet) but you can hide them. See the `tron-notype` theme.
 On Linux and macOS, eDEX tracks where you're going in your terminal tab to display the content of the current folder on-screen.
 Sadly, this is technically impossible to do on Windows right now, so the file browser reverts back to a "detached" mode. You can still use it to browse files & directories and click on files to input their path in the terminal.
 #### Can this run on a Raspberry Pi / ARM device?
-We provide prebuilt arm64 builds. For other platforms, see [this issue comment](https://github.com/GitSquared/edex-ui/issues/313#issuecomment-443465345), and the thread on issue [#818](https://github.com/GitSquared/edex-ui/issues/818).
+There are no prebuilt ARM Linux packages yet, but you can [build from source](#building-from-source) on the device (Tauri supports arm64 Linux).
 #### Is this repo actively maintained?
-No, after a 3 years run, this project has been archived. See the [announcement](https://github.com/GitSquared/edex-ui/releases/tag/v2.2.8).
+The upstream project was archived in 2021 (see the [announcement](https://github.com/GitSquared/edex-ui/releases/tag/v2.2.8)). This fork keeps it running on modern systems.
 #### How did you make this?
 Glad you're interested! See [#272](https://github.com/GitSquared/edex-ui/issues/272).
 #### This is so cool.
@@ -136,32 +127,31 @@ Thanks! If you feel like it, you can [follow me on Twitter](https://gaby.dev/twi
 - [JSNation Open Source Awards 2021](https://osawards.com/javascript/#nominees) (Nominee - Fun Side Project of the Year)
 
 
-## Useful commands for the nerds
+## Building from source
 
-**IMPORTANT NOTE:** the following instructions are meant for running eDEX from the latest unoptimized, unreleased, development version. If you'd like to get stable software instead, refer to [these](#how-do-i-get-it) instructions.
+Requirements: [Rust](https://rustup.rs) (stable) and Node.js 18+. On Linux you also need WebKitGTK:
+`sudo apt install libwebkit2gtk-4.1-dev libsoup-3.0-dev librsvg2-dev libayatana-appindicator3-dev`.
 
-#### Starting from source:
-on *nix systems (You'll need the Xcode command line tools on macOS):
-- clone the repository
-- `npm run install-linux`
-- `npm run start`
+```sh
+npm install
+npm run build        # app bundles end up in src-tauri/target/release/bundle/
+npm run dev          # run in development mode
+```
 
-on Windows:
-- start cmd or powershell **as administrator**
-- clone the repository
-- `npm run install-windows`
-- `npm run start`
+On a Mac, `./scripts/build-mac.sh` installs anything missing (Rust; Node via Homebrew), builds a native app and copies it
+to `/Applications/eDEX-UI.app`.
 
-#### Building
-Note: Due to native modules, you can only build targets for the host OS you are using.
+Command-line flags work as before: `--nointro` skips the boot animation, `--nocursor` hides the mouse cursor.
 
-- `npm install` (NOT `install-linux` or `install-windows`)
-- `npm run build-linux` or `build-windows` or `build-darwin`
+Pushing a `v*` tag runs the [Release workflow](.github/workflows/release.yml), which builds macOS (Apple Silicon and Intel)
+and Linux packages and attaches them to a GitHub release.
 
-The script will minify the source code, recompile native dependencies and create distributable assets in the `dist` folder.
+#### Project layout
 
-#### Getting the bleeding edge
-If you're interested in running the latest in-development version but don't want to compile source code yourself, you can can get pre-built nightly binaries on [GitHub Actions](https://github.com/GitSquared/edex-ui/actions): click the latest commits, and download the artifacts bundle for your OS.
+- `ui/` – the frontend: the original eDEX-UI renderer, classes, CSS and assets, plus `shim.js`, a small compatibility layer
+- `web-src/vendor.js` – bundles xterm.js, smoothie, howler and the Tauri APIs (`npm run build:vendor`)
+- `src-tauri/src/` – the Rust backend: `pty.rs` (terminals), `stats.rs` (system info), `fsops.rs` (file browser),
+  `net.rs` (ping, public IP, GeoIP), `config.rs` (settings files)
 
 ## Credits
 eDEX-UI's source code was primarily written by me, [Squared](https://github.com/GitSquared). If you want to get in touch with me or find other projects I'm involved in, check out [my website](https://gaby.dev).
@@ -173,7 +163,7 @@ eDEX-UI's source code was primarily written by me, [Squared](https://github.com/
 ## Thanks
 Of course, eDEX would never have existed if I hadn't stumbled upon the amazing work of [Seena](https://github.com/seenaburns) on [r/unixporn](https://reddit.com/r/unixporn).
 
-This project uses a bunch of open-source libraries, frameworks and tools, see [the full dependency graph](https://github.com/GitSquared/edex-ui/network/dependencies).
+This project uses a bunch of open-source libraries, frameworks and tools, including [Tauri](https://tauri.app) and the Rust [`sysinfo`](https://github.com/GuillaumeGomez/sysinfo) and [`portable-pty`](https://github.com/wezterm/wezterm/tree/main/pty) crates in this port.
 
 I want to namely thank the developers behind [xterm.js](https://github.com/xtermjs/xterm.js), [systeminformation](https://github.com/sebhildebrandt/systeminformation) and [SmoothieCharts](https://github.com/joewalnes/smoothie).
 
@@ -181,4 +171,5 @@ Huge thanks to [Rob "Arscan" Scanlon](https://github.com/arscan) for making the 
 
 ## Licensing
 
-Licensed under the [GPLv3.0](https://github.com/GitSquared/edex-ui/blob/master/LICENSE).
+Licensed under the [GPLv3.0](LICENSE), like the original. eDEX-UI was created by [Squared](https://github.com/GitSquared);
+this fork's Tauri port reuses its frontend code, themes, fonts, sounds and artwork.
